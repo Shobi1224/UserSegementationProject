@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: user-segmentation-system
+  
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+    consumer:
+      group-id: user-segmentation-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.type.mapping: purchaseEvent:com.usersegmentation.model.PurchaseEvent
+  
+  # StarRocks Configuration (uses MySQL protocol)
+  datasource:
+    url: jdbc:mysql://localhost:9030/user_segmentation?useSSL=false&serverTimezone=UTC
+    username: root
+    password: 
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+
+# Application Configuration
+app:
+  kafka:
+    topic:
+      purchase-events: purchase-events
+  
+  segmentation:
+    # Run segmentation every 5 minutes
+    cron: "0 */5 * * * ?"
+    # Consider last 30 days for segmentation
+    lookback-days: 30
+    rules:
+      highly-active:
+        min-purchases: 10
+        min-amount: 1000.0
+      active:
+        min-purchases: 3
+        min-amount: 300.0
+
+# Server Configuration
+server:
+  port: 8080
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.usersegmentation: DEBUG
+    org.springframework.kafka: INFO
+    org.apache.kafka: WARN
