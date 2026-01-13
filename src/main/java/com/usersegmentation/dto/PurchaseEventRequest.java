@@ -19,8 +19,11 @@ public class PurchaseEventRequest {
     @NotBlank(message = "User ID is required")
     private String userId;
     
-    @NotBlank(message = "Purchase ID is required")
-    private String purchaseId;
+    @NotBlank(message = "Product ID is required")
+    private String productId;
+    
+    @NotBlank(message = "Category is required")
+    private String category;
     
     @NotNull(message = "Amount is required")
     @DecimalMin(value = "0.01", message = "Amount must be greater than 0")

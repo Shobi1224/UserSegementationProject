@@ -27,19 +27,18 @@ public class EventController {
     public ResponseEntity<Map<String, Object>> submitPurchaseEvent(
             @Valid @RequestBody PurchaseEventRequest request) {
         
-        log.info("Received purchase event request - UserId: {}, PurchaseId: {}, Amount: {}",
-                request.getUserId(), request.getPurchaseId(), request.getAmount());
-        
-        // Create event with generated eventId and timestamp
+        log.info("Received purchase event request - UserId: {}, ProductId: {}, Category: {}, Amount: {}",
+                request.getUserId(), request.getProductId(), request.getCategory(), request.getAmount());
+    
         PurchaseEvent event = PurchaseEvent.builder()
                 .eventId("evt_" + UUID.randomUUID().toString())
                 .userId(request.getUserId())
-                .purchaseId(request.getPurchaseId())
+                .productId(request.getProductId())
+                .category(request.getCategory())
                 .amount(request.getAmount())
                 .timestamp(LocalDateTime.now())
                 .build();
         
-        // Send to Kafka
         kafkaProducerService.sendPurchaseEvent(event);
         
         Map<String, Object> response = new HashMap<>();
@@ -51,11 +50,5 @@ public class EventController {
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
     }
 
-    @GetMapping("/health")
-    public ResponseEntity<Map<String, String>> health() {
-        Map<String, String> response = new HashMap<>();
-        response.put("status", "UP");
-        response.put("service", "Event API");
-        return ResponseEntity.ok(response);
-    }
+    
 }

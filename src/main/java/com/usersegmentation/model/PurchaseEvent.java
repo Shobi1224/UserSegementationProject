@@ -17,7 +17,8 @@ public class PurchaseEvent {
     
     private String eventId;
     private String userId;
-    private String purchaseId;
+    private String productId;
+    private String category;
     private BigDecimal amount;
     
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
