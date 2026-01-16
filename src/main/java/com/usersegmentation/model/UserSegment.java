@@ -15,15 +15,18 @@ import java.time.LocalDateTime;
 public class UserSegment {
     
     private String userId;
-    private SegmentType segment;
+    private Segment segment;  
+    private String rfmSegment;  
+    private String demographicSegment;  
     private Integer totalPurchases;
     private BigDecimal totalAmount;
     private LocalDateTime lastPurchaseDate;
     private LocalDateTime updatedAt;
     
-    public enum SegmentType {
+    public enum Segment {
         HIGHLY_ACTIVE,
         ACTIVE,
-        INACTIVE
+        INACTIVE,
+        NEW
     }
 }

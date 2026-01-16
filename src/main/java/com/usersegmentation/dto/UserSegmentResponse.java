@@ -16,7 +16,9 @@ import java.time.LocalDateTime;
 public class UserSegmentResponse {
     
     private String userId;
-    private String segment;
+    private String activitySegment;
+    private String rfmSegment;
+    private String demographicSegment;
     private Integer totalPurchases;
     private BigDecimal totalAmount;
     private LocalDateTime lastPurchaseDate;
@@ -25,7 +27,9 @@ public class UserSegmentResponse {
     public static UserSegmentResponse from(UserSegment userSegment) {
         return UserSegmentResponse.builder()
                 .userId(userSegment.getUserId())
-                .segment(userSegment.getSegment().name())
+                .activitySegment(userSegment.getSegment() != null ? userSegment.getSegment().name() : null)
+                .rfmSegment(userSegment.getRfmSegment())
+                .demographicSegment(userSegment.getDemographicSegment())
                 .totalPurchases(userSegment.getTotalPurchases())
                 .totalAmount(userSegment.getTotalAmount())
                 .lastPurchaseDate(userSegment.getLastPurchaseDate())

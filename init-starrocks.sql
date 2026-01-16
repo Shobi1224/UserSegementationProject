@@ -2,7 +2,7 @@
 CREATE DATABASE IF NOT EXISTS user_segmentation;
 USE user_segmentation;
 
--- 1. Purchase Events (with product and category info)
+
 CREATE TABLE IF NOT EXISTS purchase_events (
     event_id VARCHAR(255) NOT NULL,
     user_id VARCHAR(100) NOT NULL,
@@ -19,7 +19,7 @@ PROPERTIES (
     "storage_format" = "DEFAULT"
 );
 
--- 2. Interaction Events (view and add-to-cart)
+
 CREATE TABLE IF NOT EXISTS interaction_events (
     event_id VARCHAR(255) NOT NULL,
     user_id VARCHAR(100) NOT NULL,
@@ -36,7 +36,6 @@ PROPERTIES (
     "storage_format" = "DEFAULT"
 );
 
--- 3. User Profile (demographic information)
 CREATE TABLE IF NOT EXISTS user_profile (
     user_id VARCHAR(100) NOT NULL,
     age INT NOT NULL,
@@ -53,7 +52,6 @@ PROPERTIES (
     "storage_format" = "DEFAULT"
 );
 
--- 4. AGGREGATE TABLE: User Purchase Metrics (auto-maintained)
 CREATE TABLE IF NOT EXISTS user_purchase_metrics (
     user_id VARCHAR(100) NOT NULL,
     total_purchases BIGINT SUM DEFAULT '0',
@@ -68,7 +66,6 @@ PROPERTIES (
     "storage_format" = "DEFAULT"
 );
 
--- 5. AGGREGATE TABLE: User Category Interest (auto-maintained with scoring)
 CREATE TABLE IF NOT EXISTS user_category_interest (
     user_id VARCHAR(100) NOT NULL,
     category VARCHAR(100) NOT NULL,
@@ -85,7 +82,6 @@ PROPERTIES (
     "storage_format" = "DEFAULT"
 );
 
--- 6. User Segments (result table for all segmentation types)
 CREATE TABLE IF NOT EXISTS user_segments (
     user_id VARCHAR(100) NOT NULL,
     activity_segment VARCHAR(50),

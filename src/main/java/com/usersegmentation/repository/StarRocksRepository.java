@@ -198,4 +198,159 @@ public class StarRocksRepository {
         jdbcTemplate.update(sql);
         log.info("Demographic segmentation completed");
     }
+    
+   
+    public UserSegment getUserSegment(String userId) {
+        String sql = """
+            SELECT 
+                user_id, 
+                activity_segment,
+                rfm_segment,
+                demographic_segment,
+                total_purchases, 
+                total_amount, 
+                last_purchase_date, 
+                updated_at
+            FROM user_segments 
+            WHERE user_id = ?
+            """;
+        
+        List<UserSegment> results = jdbcTemplate.query(sql, userSegmentRowMapper(), userId);
+        
+        if (results.isEmpty()) {
+            log.debug("No segment found for user: {}", userId);
+            return null;
+        }
+        
+        return results.get(0);
+    }
+    
+   
+    public List<UserSegment> getAllUserSegments(String activitySegment, String rfmSegment, 
+                                                 Integer minPurchases, Integer limit) {
+        StringBuilder sql = new StringBuilder("""
+            SELECT 
+                user_id, 
+                activity_segment,
+                rfm_segment,
+                demographic_segment,
+                total_purchases, 
+                total_amount, 
+                last_purchase_date, 
+                updated_at
+            FROM user_segments 
+            WHERE 1=1
+            """);
+        
+        if (activitySegment != null && !activitySegment.isEmpty()) {
+            sql.append(" AND activity_segment = '").append(activitySegment).append("'");
+        }
+        
+        if (rfmSegment != null && !rfmSegment.isEmpty()) {
+            sql.append(" AND rfm_segment LIKE '%").append(rfmSegment).append("%'");
+        }
+        
+        if (minPurchases != null) {
+            sql.append(" AND total_purchases >= ").append(minPurchases);
+        }
+        
+        sql.append(" ORDER BY total_amount DESC");
+        
+        if (limit != null && limit > 0) {
+            sql.append(" LIMIT ").append(limit);
+        }
+        
+        return jdbcTemplate.query(sql.toString(), userSegmentRowMapper());
+    }
+    
+  
+    public List<UserSegment> getTopUsersBySpending(int limit) {
+        String sql = """
+            SELECT 
+                m.user_id,
+                s.activity_segment,
+                s.rfm_segment,
+                s.demographic_segment,
+                m.total_purchases,
+                m.total_amount,
+                m.last_purchase_date,
+                NOW() as updated_at
+            FROM user_purchase_metrics m
+            LEFT JOIN user_segments s ON m.user_id = s.user_id
+            ORDER BY m.total_amount DESC
+            LIMIT ?
+            """;
+        
+        return jdbcTemplate.query(sql, userSegmentRowMapper(), limit);
+    }
+    
+   
+    public List<SegmentStats> getSegmentDistribution() {
+        String sql = """
+            SELECT 
+                activity_segment,
+                COUNT(*) as user_count,
+                SUM(total_purchases) as total_purchases,
+                SUM(total_amount) as total_amount,
+                AVG(total_amount) as avg_amount
+            FROM user_segments
+            WHERE activity_segment IS NOT NULL
+            GROUP BY activity_segment
+            ORDER BY user_count DESC
+            """;
+        
+        return jdbcTemplate.query(sql, segmentStatsRowMapper());
+    }
+    
+    // ==================== ROW MAPPERS ====================
+    
+    private RowMapper<UserSegment> userSegmentRowMapper() {
+        return (rs, rowNum) -> {
+            UserSegment segment = new UserSegment();
+            segment.setUserId(rs.getString("user_id"));
+            
+            String activitySegment = rs.getString("activity_segment");
+            if (activitySegment != null) {
+                segment.setSegment(UserSegment.Segment.valueOf(activitySegment));
+            }
+            
+            segment.setRfmSegment(rs.getString("rfm_segment"));
+            segment.setDemographicSegment(rs.getString("demographic_segment"));
+            segment.setTotalPurchases(rs.getInt("total_purchases"));
+            segment.setTotalAmount(rs.getBigDecimal("total_amount"));
+            
+            Timestamp lastPurchase = rs.getTimestamp("last_purchase_date");
+            if (lastPurchase != null) {
+                segment.setLastPurchaseDate(lastPurchase.toLocalDateTime());
+            }
+            
+            Timestamp updatedAt = rs.getTimestamp("updated_at");
+            if (updatedAt != null) {
+                segment.setUpdatedAt(updatedAt.toLocalDateTime());
+            }
+            
+            return segment;
+        };
+    }
+    
+    private RowMapper<SegmentStats> segmentStatsRowMapper() {
+        return (rs, rowNum) -> new SegmentStats(
+            rs.getString("activity_segment"),
+            rs.getInt("user_count"),
+            rs.getInt("total_purchases"),
+            rs.getBigDecimal("total_amount"),
+            rs.getBigDecimal("avg_amount")
+        );
+    }
+    
+    
+    @lombok.Data
+    @lombok.AllArgsConstructor
+    public static class SegmentStats {
+        private String segment;
+        private Integer userCount;
+        private Integer totalPurchases;
+        private java.math.BigDecimal totalAmount;
+        private java.math.BigDecimal avgAmount;
+    }
 }
